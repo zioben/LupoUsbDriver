@@ -81,6 +81,10 @@ Problemi trovati solo così (corretti):
 
 Esito (locale e su GitHub): tutte le prove PASS, enumerazione completa in circa 2,4 s di tempo emulato, il mouse USB sposta il puntatore.
 
+**Con il Kickstart 3.1 originale.** Con `KICKSTART=file.rom tests/emu/run.sh` il test usa una ROM vera al posto di quella AROS. La ROM va tenuta in `third_party/rom/` (ignorata da git): non è ridistribuibile, quindi la CI resta su AROS. Con Kickstart 3.1 40.68 (A1200) tutte le prove passano e l'enumerazione è più veloce (circa 1,4 s contro 2,4 s con AROS).
+
+Unico accorgimento emerso: Kickstart 3.x apre la finestra della CLI di boot (e quindi lo schermo Workbench) solo al primo output. Se tutto l'output è rediretto, non c'è nessuno schermo e Intuition non muove il puntatore, anche se gli eventi arrivano a `input.device`. Per questo la Startup-Sequence del test inizia con un comando che scrive in console.
+
 Le bozze `Documents/proposals/Makefile.draft` e `build.yml.draft` sono superate da `Makefile` e dal workflow reale.
 
 ## 5. Regole di progetto emerse
@@ -94,7 +98,7 @@ Le bozze `Documents/proposals/Makefile.draft` e `build.yml.draft` sono superate 
 
 ## 6. Prossimi passi
 
-1. ~~Provare `lupovirt.device` e `lupousbd` su AmigaOS~~: fatto in emulatore con ROM AROS (§4bis). Resta da provare con Kickstart 3.x originale (ROM non distribuibile, quindi a mano) e su hardware.
+1. ~~Provare `lupovirt.device` e `lupousbd` su AmigaOS~~: fatto in emulatore con ROM AROS e con Kickstart 3.1 originale (§4bis). Resta da provare su hardware.
 2. **Joystick/gamepad**: oggi il decoder funziona ma il sink Amiga si limita a registrare nel log. Va deciso come presentarlo al sistema (patch di `lowlevel.library`, emulazione della porta joystick, API propria).
 3. **Impacchettare L3 come `lupousb.library`** con class driver caricati dinamicamente (registro delle classi in `LIBS:USB/` o `SYS:Classes/USB/`).
 4. **Trasferimenti bulk** già supportati da L1 e L3; poi `msd.class` (mass storage) con un dispositivo di memoria simulato.

@@ -38,6 +38,9 @@ gamepad (`src/sim/`). Everything above L1 is the real code.
   built-in AROS ROM, cycle exact, real 68020 speed): the 5 virtual devices
   are enumerated and bound, the stack shuts down cleanly, and the virtual
   USB mouse moves the Intuition pointer.
+  It also passes on the original Kickstart 3.1 (40.68) ROM:
+  `KICKSTART=rom tests/emu/run.sh` (the ROM is not redistributable, so CI
+  uses AROS).
 - All of this runs in GitHub CI on every push.
 
 ## Build and test

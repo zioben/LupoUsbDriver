@@ -8,7 +8,9 @@
 # the pointer position must change if USB events reach input.device.
 #
 # Needs: fs-uae, xvfb-run, and the Amiga binaries (make docker-amiga).
-# usage: tests/emu/run.sh [seconds of emulation]
+# usage: [KICKSTART=rom] tests/emu/run.sh [seconds of emulation]
+# KICKSTART: a Kickstart ROM image to use instead of the AROS ROM built into
+# FS-UAE (e.g. third_party/rom/kick31-a1200.rom, not redistributable).
 set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 EMU=$ROOT/build/emu
@@ -23,7 +25,11 @@ cp "$ROOT/build/amiga/C/lupousbd" "$ROOT/build/amiga/C/mousepos" "$HD/C/"
 # Amiga 'e' protection flag
 chmod +x "$HD/C/"* "$HD/Devs/"*
 
+# The first line writes to the console: Kickstart 3.x opens the boot CLI
+# window (and so the Workbench screen, which Intuition needs to move the
+# pointer) only at the first output. AROS opens it at boot anyway.
 cat > "$HD/S/Startup-Sequence" <<'EOF'
+C:mousepos boot
 C:mousepos before >SYS:emu.log
 C:lupousbd UNIT=0 TIMEOUT=5 NOINPUT VERBOSE LOG=SYS:emu-1-idle.log
 C:lupousbd UNIT=1 TIMEOUT=5 NOINPUT VERBOSE LOG=SYS:emu-2-demo.log
@@ -47,6 +53,11 @@ uae_cpu_cycle_exact = true
 serial_port = $EMU/ttyAmiga
 log_autoscale = 0
 EOF
+if [ -n "$KICKSTART" ]; then
+    [ -f "$KICKSTART" ] || { echo "no such Kickstart ROM: $KICKSTART"; exit 1; }
+    echo "kickstart_file = $(cd "$(dirname "$KICKSTART")" && pwd)/$(basename "$KICKSTART")" >> "$EMU/test.fs-uae"
+    echo "using Kickstart ROM $KICKSTART"
+fi
 
 cd "$EMU"
 # Amiga serial port -> pseudo terminal -> serial.log (debug output of the
